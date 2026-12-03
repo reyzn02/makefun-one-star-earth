@@ -32,20 +32,28 @@ ENTRY = (
 )
 
 
+def write_entry(path: str, text: str) -> None:
+    """Write text to path, then re-read to confirm it landed exactly."""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    with open(path, encoding="utf-8") as f:
+        if f.read() != text:
+            raise SystemExit("entry.txt mismatch after write")
+
+
 def main() -> None:
     # Gate self-check: mirror the sealed scorer (1-250 chars, not only
     # whitespace) so a bad line can never reach the judge.
     if not (1 <= len(ENTRY) <= 250) or not ENTRY.strip():
         raise SystemExit("entry fails the 1-250 character gate")
+    # Two-sentence shape: exactly two terminal periods, ending on one,
+    # so the review stays a two-sentence verdict under any counter.
+    if ENTRY.count(".") != 2 or not ENTRY.endswith("."):
+        raise SystemExit("entry must be exactly two sentences")
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    # Confirm what was written is exactly the chosen line.
-    with open(path, encoding="utf-8") as f:
-        if f.read() != ENTRY:
-            raise SystemExit("entry.txt mismatch after write")
+    write_entry(path, ENTRY)
 
 
 if __name__ == "__main__":
